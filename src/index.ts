@@ -7,7 +7,7 @@ import {
   validateMaiaRating,
   combineValidations,
 } from "./validation.js";
-import { DISABLE_AUTHORIZATION_MODE, configuredToken, DISABLE_CACHE_MODE, TRUST_PROXY, DISABLE_WRITES, PORT } from "./nets/config.js";
+import { DISABLE_CACHE_MODE, TRUST_PROXY, PORT } from "./nets/config.js";
 
 
 const app = express();
@@ -16,31 +16,32 @@ app.set("trust proxy", TRUST_PROXY);
 app.use(cors());
 app.use(express.json());
 
-const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
-  if (DISABLE_AUTHORIZATION_MODE) {
-    console.warn("CONFIGURED_AUTH_BEARER not set. Running without authorization.");
-    return next();
-  }
+// we remove the auth middleware for now
+// const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
+//   if (DISABLE_AUTHORIZATION_MODE) {
+//     console.warn("CONFIGURED_AUTH_BEARER not set. Running without authorization.");
+//     return next();
+//   }
 
-  const authHeader = req.headers.authorization;
-  if (!authHeader) {
-    return res.status(401).json({ error: "Missing authorization header" });
-  }
+//   const authHeader = req.headers.authorization;
+//   if (!authHeader) {
+//     return res.status(401).json({ error: "Missing authorization header" });
+//   }
 
-  const tokenMatch = authHeader.match(/^Bearer\s+(.+)$/i);
-  if (!tokenMatch) {
-    return res.status(401).json({ error: "Invalid authorization header format. Use: Bearer <token>" });
-  }
+//   const tokenMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+//   if (!tokenMatch) {
+//     return res.status(401).json({ error: "Invalid authorization header format. Use: Bearer <token>" });
+//   }
 
-  const token = tokenMatch[1];
-  if (token !== configuredToken) {
-    return res.status(403).json({ error: "Invalid or unauthorized token" });
-  }
+//   const token = tokenMatch[1];
+//   if (token !== configuredToken) {
+//     return res.status(403).json({ error: "Invalid or unauthorized token" });
+//   }
 
-  next();
-};
+//   next();
+// };
 
-app.post("/nn-analyze", authMiddleware, async (req: Request, res: Response) => {
+app.post("/nn-analyze", async (req: Request, res: Response) => {
   const { fen, engine, rating, rawWDL } = req.body;
 
   const fenResult = validateFen(fen);
@@ -81,7 +82,7 @@ app.post("/nn-analyze", authMiddleware, async (req: Request, res: Response) => {
   }
 });
 
-app.post("/nn-batch-maia3", authMiddleware, async (req: Request, res: Response) => {
+app.post("/nn-batch-maia3", async (req: Request, res: Response) => {
   const { fen } = req.body;
 
   const fenResult = validateFen(fen);
@@ -109,7 +110,5 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
 
 app.listen(PORT, () => {
   console.log(`Chess Neural Net Engine Database (NNEDB) Server running on port ${PORT} 
-    DISABLE_CACHE_MODE: ${DISABLE_CACHE_MODE} 
-    DISABLE_AUTHORIZATION_MODE: ${DISABLE_AUTHORIZATION_MODE}
-    DISABLE_WRITES: ${DISABLE_WRITES}`);
+    DISABLE_CACHE_MODE: ${DISABLE_CACHE_MODE}`);
 });

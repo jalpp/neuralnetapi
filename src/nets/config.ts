@@ -4,7 +4,9 @@ export const configuredToken = process.env.CONFIGURED_AUTH_BEARER;
 
 export const DISABLE_WRITES = true;
 
-export const DISABLE_AUTHORIZATION_MODE = !configuredToken || DISABLE_CACHE_MODE;
+// export const DISABLE_AUTHORIZATION_MODE = !configuredToken || DISABLE_CACHE_MODE;
+
+export const DISABLE_AUTHORIZATION_MODE = true; // disable auth for now remove vercel proxy for mcpb api request
 
 export const CACHE_SCHEMA_VERSION = 1;
 
